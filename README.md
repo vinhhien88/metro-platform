@@ -1,10 +1,14 @@
-# 🚇 Metro — Urban Rail Ticketing & Operations Platform
+# 🚇 Metro — Train Schedules and Ticketing
 
-> A server-rendered web application for browsing metro schedules, purchasing tickets, and managing transit operations.
+> A web application where passengers look up metro times, find connecting buses and buy tickets, and where operators manage stations, trains and revenue.
+
+![Demo](images/demo.gif)
 
 ## Overview
 
-Metro streamlines common urban-rail workflows in one application: passengers can search routes and schedules, choose a ticket type, complete a payment record, and track their tickets. Transit staff can manage trains, stations, schedules, ticket types, bus-route connections, members, blogs, feedback, and dashboard revenue data. The project is designed for both metro riders and administrative operators.
+Passengers want train times, connecting buses and tickets in one place. They can search between two stations, buy a ticket straight from the results and keep track of their tickets. Operators manage trains, stations, schedules, ticket types, bus connections, members and news, and follow revenue on a dashboard.
+
+Team project, June–July 2025.
 
 ## Links
 
@@ -12,7 +16,15 @@ Metro streamlines common urban-rail workflows in one application: passengers can
 
 ## 📸 Demo
 
-[▶️ Watch video demo](https://youtu.be/7IVPL_zGKpY)
+[▶️ Short demo (31 seconds)](demo/demo.mp4) · [Full demo on YouTube](https://youtu.be/7IVPL_zGKpY)
+
+| About the metro | News |
+| --- | --- |
+| ![About the metro](images/about.webp) | ![News](images/news.webp) |
+| **Line map** | **Buying tickets** |
+| ![Line map](images/line-map.webp) | ![Buying tickets](images/tickets.webp) |
+
+Screens were recorded locally with sample data.
 
 ## Tech Stack
 
@@ -34,22 +46,31 @@ Metro streamlines common urban-rail workflows in one application: passengers can
 
 ## Architecture
 
-The application is a Spring Boot monolith following a layered **Controller → Service → Repository → JPA Entity** structure. Spring MVC controllers render Thymeleaf templates; services hold business rules for schedules, tickets, payments, and administration; repositories use Spring Data JPA to persist the domain model in SQL Server.
+```mermaid
+flowchart LR
+    B[Browser] --> C[Spring MVC controllers]
+    C --> S[Services]
+    S --> R[Spring Data JPA repositories]
+    R --> DB[(SQL Server)]
+    C --> V[Thymeleaf views]
+    V --> B
+```
 
-```text
-Browser
-   |
-   v
-Spring MVC Controllers + Thymeleaf views
-   |
-   v
-Service layer (business rules)
-   |
-   v
-Spring Data JPA Repositories
-   |
-   v
-Microsoft SQL Server
+The application is a Spring Boot monolith. Controllers render Thymeleaf pages, and services hold the rules for schedules, tickets and payments.
+
+### Life of a ticket
+
+```mermaid
+stateDiagram-v2
+    state "Not paid" as A
+    state "Not used" as B
+    state "In use" as C
+    state "Expired" as D
+    [*] --> A: ticket chosen
+    A --> B: payment recorded
+    B --> C: first use
+    C --> D: validity ends
+    D --> [*]
 ```
 
 ## My Role
@@ -60,6 +81,8 @@ Microsoft SQL Server
 - Built the station-to-station schedule search flow, including directional validation, per-station time calculations, ticket-type lookup, and navigation from search results to ticket purchase.
 - Implemented CRUD operations for bus-route destinations and connected destination bus-route information to schedule-search results.
 - Refactored schedule-search business logic from the controller into the service layer and made follow-up fixes to schedule and payment-related flows.
+
+**The hardest part** was working out when a train reaches each station in the right direction. I changed how times were stored, redid the calculation, then moved the logic out of the controller.
 
 ## Project Scale
 
